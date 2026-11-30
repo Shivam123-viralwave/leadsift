@@ -50,7 +50,7 @@ export default function Settings() {
         ) : (
           <div className="rounded-2xl bg-violet-soft p-4 text-sm text-violet-deep">
             <p className="font-medium">AI is off on this server.</p>
-            <p className="mt-1">Whoever runs Leadsift adds an Anthropic API key to <code className="rounded bg-white/70 px-1">server/.env</code> as <code className="rounded bg-white/70 px-1">ANTHROPIC_API_KEY=…</code> and restarts the server. Rule scoring, templates, import and export work without it.</p>
+            <p className="mt-1">Whoever runs Leadsift creates a key at <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer" className="underline">platform.deepseek.com</a>, adds it to the server’s environment as <code className="rounded bg-white/70 px-1">DEEPSEEK_API_KEY=…</code> and restarts the server. Rule scoring, templates, import and export work without it.</p>
           </div>
         )}
       </Card>

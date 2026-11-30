@@ -4,7 +4,7 @@ import { auth } from '../lib/auth.js'
 import { h, bad, notFound, str, int } from '../lib/http.js'
 import { rescore, leadOut, LEAD_SELECT, log, icpRow } from '../lib/leads.js'
 import { cleanLinkedin, cleanEmail, upsertCompany } from '../lib/csv.js'
-import { aiEnabled, draftOutreach } from '../lib/ai.js'
+import { aiEnabled, aiErrorMessage, draftOutreach } from '../lib/ai.js'
 import { enqueue } from '../lib/queue.js'
 
 const r = Router()
@@ -92,7 +92,7 @@ r.post('/leads/bulk', h(async (req, res) => {
 
 r.post('/leads/:id/ai', h(async (req, res) => {
   const l = await own(req)
-  if (!aiEnabled()) throw bad('AI qualification needs an Anthropic API key on the server. See Settings → AI.')
+  if (!aiEnabled()) throw bad('AI qualification needs a DeepSeek API key on the server. See Settings → AI.')
   const { rows: [t] } = await q('SELECT icp_id FROM lead_tables WHERE id = $1', [l.table_id])
   if (!t.icp_id) throw bad('Pick an ideal customer profile for this table first')
   if (['queued', 'running'].includes(l.ai_status)) return res.json({ queued: 0 })
@@ -117,14 +117,14 @@ r.post('/leads/:id/draft', h(async (req, res) => {
     if (!tpl) throw notFound('That template doesn’t exist')
     return res.json({ draft: { channel: tpl.channel, subject: tpl.subject ? fill(tpl.subject, l, user) : null, body: fill(tpl.body, l, user), byAi: false } })
   }
-  if (!aiEnabled()) throw bad('AI drafts need an Anthropic API key on the server. Use a template instead, or see Settings → AI.')
+  if (!aiEnabled()) throw bad('AI drafts need a DeepSeek API key on the server. Use a template instead, or see Settings → AI.')
   const { rows: [company] } = l.company_id ? await q('SELECT * FROM companies WHERE id = $1', [l.company_id]) : { rows: [] }
   const { rows: [icp] } = await q('SELECT i.* FROM lead_tables t JOIN icps i ON i.id = t.icp_id WHERE t.id = $1', [l.table_id])
   try {
     const d = await draftOutreach({ lead: l, company, icp: icpRow(icp), user, channel, instructions: str(req.body.instructions, 500) })
     res.json({ draft: { channel, subject: d.subject, body: d.body, byAi: true } })
   } catch (e) {
-    throw bad(e?.status === 401 ? 'The Anthropic API key was rejected' : e?.status === 429 ? 'AI rate limit reached. Try again in a minute.' : e.message)
+    throw bad(aiErrorMessage(e))
   }
 }))
 

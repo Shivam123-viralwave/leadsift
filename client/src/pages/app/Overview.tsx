@@ -67,7 +67,7 @@ export default function OverviewPage() {
       {meta && !meta.ai && (
         <div className="mt-6 flex items-start gap-3 rounded-2xl bg-violet-soft p-4 text-sm text-violet-deep">
           <Sparkles className="mt-0.5 size-4 flex-none" />
-          <p>Rule scoring is working. AI qualification, company research verdicts and AI message drafts are off until an Anthropic API key is added to the server. <Link to="/app/settings#ai" className="font-medium underline">How to turn them on</Link></p>
+          <p>Rule scoring is working. AI qualification, company research verdicts and AI message drafts are off until a DeepSeek API key is added to the server. <Link to="/app/settings#ai" className="font-medium underline">How to turn them on</Link></p>
         </div>
       )}
 

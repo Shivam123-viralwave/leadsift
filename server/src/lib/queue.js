@@ -1,7 +1,7 @@
 // In-process queue for AI qualification. Leads are marked ai_status='queued' in the
 // database, so a restart picks up where it left off (see recover()).
 import { q } from './db.js'
-import { aiEnabled, qualifyLead } from './ai.js'
+import { aiEnabled, aiErrorMessage, qualifyLead } from './ai.js'
 import { readSite } from './research.js'
 import { icpRow, log } from './leads.js'
 
@@ -57,7 +57,7 @@ async function work(id) {
       [id, out.score, out.verdict, JSON.stringify({ reasons: out.reasons, missing: out.missing })])
     await log(lead.user_id, id, 'ai_qualified', `${out.verdict} · ${out.score}`)
   } catch (e) {
-    const msg = e?.status === 401 ? 'The Anthropic API key was rejected' : e?.status === 429 ? 'AI rate limit reached. Try again in a minute.' : String(e.message || e).slice(0, 300)
+    const msg = aiErrorMessage(e)
     await q(`UPDATE leads SET ai_status = 'error', ai_error = $2, updated_at = now() WHERE id = $1`, [id, msg])
   }
 }

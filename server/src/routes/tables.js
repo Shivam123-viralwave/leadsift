@@ -183,7 +183,7 @@ r.post('/tables/:id/score', h(async (req, res) => {
 // Queue AI qualification. scope: 'unchecked' (default) | 'all' | 'review' | ids[]
 r.post('/tables/:id/ai', h(async (req, res) => {
   const t = await own(req)
-  if (!aiEnabled()) throw bad('AI qualification needs an Anthropic API key on the server. See Settings → AI.')
+  if (!aiEnabled()) throw bad('AI qualification needs a DeepSeek API key on the server. See Settings → AI.')
   if (!t.icp_id) throw bad('Pick an ideal customer profile for this table first')
   const scope = req.body.scope
   const where = Array.isArray(scope) ? 'AND id = ANY($2)' : scope === 'all' ? '' : scope === 'review' ? `AND status = 'review'` : `AND (ai_status IS NULL OR ai_status = 'error')`

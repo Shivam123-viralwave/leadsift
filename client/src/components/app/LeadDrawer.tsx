@@ -109,7 +109,7 @@ export function LeadDrawer({ leadId, onClose, onChange }: { leadId: number | nul
                   {l.ai?.status === 'done' && <span className="ml-auto text-xs text-muted-foreground">{l.ai.score} · {ago(l.ai.at)}</span>}
                 </div>
                 {!meta?.ai ? (
-                  <p className="mt-2 text-sm text-muted-foreground">Not set up on this server. Add an Anthropic API key to get AI verdicts with reasons. <Link to="/app/settings#ai" className="underline">How</Link></p>
+                  <p className="mt-2 text-sm text-muted-foreground">Not set up on this server. Add a DeepSeek API key to get AI verdicts with reasons. <Link to="/app/settings#ai" className="underline">How</Link></p>
                 ) : l.ai?.status === 'queued' || l.ai?.status === 'running' ? (
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {l.ai.status === 'queued' ? 'Waiting in line…' : 'Reading the company and judging the fit…'}</p>
                 ) : l.ai?.status === 'done' ? (
@@ -121,7 +121,7 @@ export function LeadDrawer({ leadId, onClose, onChange }: { leadId: number | nul
                 ) : (
                   <>
                     {l.ai?.status === 'error' && <p className="mt-2 text-sm text-bad">{l.ai.error}</p>}
-                    <p className="mt-2 text-sm text-muted-foreground">Claude reads the lead and the company’s homepage and judges the fit against your ICP.</p>
+                    <p className="mt-2 text-sm text-muted-foreground">AI reads the lead and the company’s homepage and judges the fit against your ICP.</p>
                     <Button size="sm" className="mt-3" onClick={runAi} disabled={!d.table.icpId}><Sparkles /> Qualify with AI</Button>
                   </>
                 )}
@@ -255,14 +255,14 @@ function Composer({ lead, hasAi, messages, onSaved }: { lead: Lead; hasAi: boole
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => draft()} disabled={!hasAi || busy !== ''} title={hasAi ? undefined : 'Needs an Anthropic API key on the server'}>{busy === 'ai' ? <Loader2 className="animate-spin" /> : <Sparkles />} Write with AI</Button>
+        <Button size="sm" onClick={() => draft()} disabled={!hasAi || busy !== ''} title={hasAi ? undefined : 'Needs a DeepSeek API key on the server'}>{busy === 'ai' ? <Loader2 className="animate-spin" /> : <Sparkles />} Write with AI</Button>
         <NativeSelect className="w-48" value="" onChange={(e) => e.target.value && draft(Number(e.target.value))} disabled={!list.length || busy !== ''} aria-label="Use a template">
           <option value="">{list.length ? 'Use a template…' : 'No templates yet'}</option>
           {list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </NativeSelect>
       </div>
       {hasAi && <Input value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Optional note for the AI, e.g. mention our free audit" className="mt-2 text-sm" maxLength={500} aria-label="Instructions for the AI" />}
-      {!hasAi && <p className="mt-2 text-xs text-muted-foreground">AI drafts need an Anthropic API key on the server. You can still use <Link to="/app/templates" className="underline">templates</Link> or write your own.</p>}
+      {!hasAi && <p className="mt-2 text-xs text-muted-foreground">AI drafts need a DeepSeek API key on the server. You can still use <Link to="/app/templates" className="underline">templates</Link> or write your own.</p>}
       {channel === 'email' && <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" className="mt-3" aria-label="Subject" />}
       <Textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, limit))} rows={channel === 'linkedin' ? 4 : 7} className="mt-2" placeholder={channel === 'linkedin' ? 'Connection note' : 'Email body'} aria-label="Message" />
       <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground"><span>{byAi ? 'Written by AI. Check the facts before sending.' : ''}</span>{channel === 'linkedin' && <span className={cn('tabular', body.length > 280 && 'text-warn')}>{body.length} / 300</span>}</div>

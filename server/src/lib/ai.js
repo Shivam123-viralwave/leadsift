@@ -1,27 +1,54 @@
-// Claude-powered qualification and outreach drafting. Everything here is optional:
-// without ANTHROPIC_API_KEY the app runs on rule scoring and templates only.
-import Anthropic from '@anthropic-ai/sdk'
+// DeepSeek-powered qualification and outreach drafting. Everything here is optional:
+// without DEEPSEEK_API_KEY the app runs on rule scoring and templates only.
+export const aiEnabled = () => !!process.env.DEEPSEEK_API_KEY
+export const aiModel = () => process.env.AI_MODEL || 'deepseek-chat'
+const ENDPOINT = 'https://api.deepseek.com/chat/completions'
 
-export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY
-const MODEL = () => process.env.AI_MODEL || 'claude-opus-5-5'
-let client
-const getClient = () => (client ||= new Anthropic())
+// Describe a JSON schema as an example object, since DeepSeek's JSON mode needs the shape in the prompt
+const shape = (schema) => JSON.stringify(Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k,
+  v.enum ? v.enum.join(' | ') : v.type === 'array' ? [v.description || 'string'] : v.type === 'integer' ? `integer — ${v.description || ''}`.trim() : v.description || 'string'])))
 
-async function ask(system, user, schema, maxTokens = 4000) {
-  const res = await getClient().beta.messages.create({
-    model: MODEL(),
-    max_tokens: maxTokens,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: { type: 'json_schema', schema } },
-    system,
-    messages: [{ role: 'user', content: user }],
-  })
-  if (res.stop_reason === 'refusal') throw new Error('The AI declined this request')
-  if (res.stop_reason === 'max_tokens') throw new Error('The AI response was cut off. Try again.')
-  const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
+async function ask(system, user, schema, maxTokens = 2000) {
+  let res
+  try {
+    res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
+      body: JSON.stringify({
+        model: aiModel(),
+        messages: [
+          { role: 'system', content: `${system}\n\nReply with only a JSON object shaped like this example, with every key present:\n${shape(schema)}` },
+          { role: 'user', content: user },
+        ],
+        response_format: { type: 'json_object' },
+        max_tokens: maxTokens,
+        temperature: 0.3,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    })
+  } catch (e) {
+    throw new Error(e?.name === 'TimeoutError' ? 'DeepSeek took too long to answer. Try again.' : 'Could not reach DeepSeek. Try again.')
+  }
+  if (!res.ok) {
+    let detail = ''
+    try { detail = (await res.json())?.error?.message || '' } catch {}
+    const err = new Error(detail || `DeepSeek returned an error (${res.status})`)
+    err.status = res.status
+    throw err
+  }
+  const data = await res.json()
+  const choice = data.choices?.[0]
+  if (choice?.finish_reason === 'length') throw new Error('The AI response was cut off. Try again.')
+  if (choice?.finish_reason === 'content_filter') throw new Error('The AI declined this request')
+  const text = choice?.message?.content || ''
   try { return JSON.parse(text) } catch { throw new Error('The AI returned an unreadable answer. Try again.') }
 }
+
+// Turn API errors into messages people can act on
+export const aiErrorMessage = (e) => e?.status === 401 ? 'The DeepSeek API key was rejected'
+  : e?.status === 402 ? 'The DeepSeek account has no balance left. Top it up at platform.deepseek.com.'
+  : e?.status === 429 ? 'AI rate limit reached. Try again in a minute.'
+  : String(e?.message || e).slice(0, 300)
 
 const leadBlock = (lead, company) => {
   const c = company || {}
@@ -75,14 +102,14 @@ export async function qualifyLead({ lead, company, icp, user }) {
     `Thresholds: score ${icp.qualify_at}+ is qualified, ${icp.review_at}–${icp.qualify_at - 1} needs review, below ${icp.review_at} is disqualified.`,
     `## Lead\n${leadBlock(lead, company)}`,
   ].join('\n\n')
-  const out = await ask(system, userMsg, QUALIFY_SCHEMA)
+  const out = await ask(system, userMsg, QUALIFY_SCHEMA, 1000)
   const score = Math.max(0, Math.min(100, Math.round(Number(out.score) || 0)))
   return { score, verdict: ['qualified', 'review', 'disqualified'].includes(out.verdict) ? out.verdict : 'review', reasons: (out.reasons || []).slice(0, 4).map(String), missing: (out.missing || []).slice(0, 4).map(String) }
 }
 
 const DRAFT_SCHEMA = {
   type: 'object',
-  properties: { subject: { type: 'string' }, body: { type: 'string' } },
+  properties: { subject: { type: 'string', description: 'email subject, or empty string' }, body: { type: 'string', description: 'message body, plain text' } },
   required: ['subject', 'body'],
   additionalProperties: false,
 }
@@ -99,7 +126,7 @@ export async function draftOutreach({ lead, company, icp, user, channel, instruc
       : `## Task\nWrite a first cold email: subject under 8 words, body 60–120 words, one clear low-effort ask. Do not add a signature${user.signature ? '; the sender’s signature is appended automatically' : ''}.`,
     instructions && `## Extra instructions from the sender\n${instructions}`,
   ].filter(Boolean).join('\n\n')
-  const out = await ask(system, userMsg, DRAFT_SCHEMA, 3000)
+  const out = await ask(system, userMsg, DRAFT_SCHEMA, 1500)
   let body = String(out.body || '').trim()
   if (linkedin && body.length > 300) body = body.slice(0, 297).replace(/\s+\S*$/, '') + '…'
   return { subject: linkedin ? null : String(out.subject || '').trim(), body }

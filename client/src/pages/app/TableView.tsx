@@ -103,11 +103,11 @@ export default function TableView() {
           <Button variant="outline" onClick={() => setAdding(true)}><UserPlus /> Add lead</Button>
           <Button variant="outline" onClick={() => setImporting(true)}><Upload /> Import CSV</Button>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button disabled={!table.icpId || !c.total || busy === 'ai'} title={!meta?.ai ? 'Needs an Anthropic API key on the server' : undefined} />}>
+            <DropdownMenuTrigger render={<Button disabled={!table.icpId || !c.total || busy === 'ai'} title={!meta?.ai ? 'Needs a DeepSeek API key on the server' : undefined} />}>
               {busy === 'ai' ? <Loader2 className="animate-spin" /> : <Sparkles />} Qualify with AI
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
-              {!meta?.ai ? <p className="p-2 text-sm text-muted-foreground">AI isn’t set up on this server yet. Add an Anthropic API key — see <Link to="/app/settings#ai" className="underline">Settings</Link>.</p> : <>
+              {!meta?.ai ? <p className="p-2 text-sm text-muted-foreground">AI isn’t set up on this server yet. Add a DeepSeek API key — see <Link to="/app/settings#ai" className="underline">Settings</Link>.</p> : <>
                 <DropdownMenuItem onClick={() => runAi('unchecked')}>Leads without an AI verdict</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => runAi('review')} disabled={!c.review}>Only “Review” leads ({num(c.review)})</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => runAi('all')}>Every lead again ({num(c.total)})</DropdownMenuItem>

@@ -22,11 +22,11 @@ Copy `server/.env.example` to `server/.env` on a new machine and set `DATABASE_U
 - **ICPs** – title keywords, seniority (read from title), industries, company size, locations, exclusions, require-email, weights and thresholds. Saving rescores every table that uses it.
 - **Rule scoring** – deterministic 0–100 with a pass / fail / unknown per rule. Runs on import and on any change.
 - **Website research** – reads a company's public homepage (http/https only, private and local addresses refused, 10 s timeout, 1.5 MB cap).
-- **AI qualification** (Claude, `claude-opus-5-5`, structured JSON output) – score, verdict, reasons, missing facts; background queue (3 at a time) that resumes after a restart.
+- **AI qualification** (DeepSeek, `deepseek-chat`, JSON mode) – score, verdict, reasons, missing facts; background queue (3 at a time) that resumes after a restart.
 - **Outreach** – AI drafts (LinkedIn note ≤ 300 chars, or email), templates with `{{first_name}}`, `{{company}}` etc., copy & mark sent, message history, pipeline board (to contact → contacted → replied → meeting / not interested).
 
 ## Not connected (shown disabled in the app)
-- AI features need `ANTHROPIC_API_KEY` in `server/.env`. Without it, rule scoring, templates, import/export and research still work.
+- AI features need `DEEPSEEK_API_KEY` in `server/.env`. Without it, rule scoring, templates, import/export and research still work.
 - Sending email from a mailbox, CRM sync, paid enrichment providers.
 - Billing (pricing page says so; plans are not enforced).
 

@@ -11,7 +11,7 @@ export default function Pricing() {
       <p className="mx-auto mt-5 max-w-lg text-center text-lg text-muted-foreground">Start free with rule scoring. Upgrade when you want AI to research and qualify leads for you.</p>
       <div className="mx-auto mt-6 flex max-w-xl items-start gap-2 rounded-2xl bg-blue-soft p-4 text-sm text-blue-deep">
         <Info className="mt-0.5 size-4 flex-none" />
-        <p>Billing isn’t switched on yet, so every account can use every feature for now. AI features need the server’s Anthropic API key to be set.</p>
+        <p>Billing isn’t switched on yet, so every account can use every feature for now. AI features need the server’s DeepSeek API key to be set.</p>
       </div>
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {PLANS.map((p) => (

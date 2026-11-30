@@ -2,7 +2,7 @@ import express from 'express'
 import { readFile } from 'node:fs/promises'
 import { pool, q, SCHEMA } from './lib/db.js'
 import { auth } from './lib/auth.js'
-import { aiEnabled } from './lib/ai.js'
+import { aiEnabled, aiModel } from './lib/ai.js'
 import { recover } from './lib/queue.js'
 import { SENIORITY } from './lib/score.js'
 import account from './routes/account.js'
@@ -19,7 +19,7 @@ app.set('trust proxy', 1)
 // Big CSV routes parse their own bodies with a higher limit
 app.use((req, res, next) => (/\/import(\/preview)?$/.test(req.path) ? next() : express.json({ limit: '200kb' })(req, res, next)))
 app.get('/api/health', (_q, res) => res.json({ ok: true }))
-app.get('/api/meta', (_q, res) => res.json({ ai: aiEnabled(), model: aiEnabled() ? process.env.AI_MODEL || 'claude-opus-5-5' : null, seniority: SENIORITY.map(({ id, label }) => ({ id, label })) }))
+app.get('/api/meta', (_q, res) => res.json({ ai: aiEnabled(), model: aiEnabled() ? aiModel() : null, seniority: SENIORITY.map(({ id, label }) => ({ id, label })) }))
 app.get('/api/overview', auth, async (req, res, next) => {
   try {
     const { rows: [c] } = await q(`SELECT count(*)::int AS leads,
