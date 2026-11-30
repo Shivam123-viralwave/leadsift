@@ -1,6 +1,6 @@
 import express from 'express'
 import { readFile } from 'node:fs/promises'
-import { pool, q } from './lib/db.js'
+import { pool, q, SCHEMA } from './lib/db.js'
 import { auth } from './lib/auth.js'
 import { aiEnabled } from './lib/ai.js'
 import { recover } from './lib/queue.js'
@@ -40,6 +40,8 @@ app.use((err, _q, res, _n) => {
   console.error(err); res.status(500).json({ error: 'Something went wrong on our side. Try again.' })
 })
 const port = Number(process.env.PORT) || 4400
-pool.query(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'))
+const schemaSql = await readFile(new URL('./schema.sql', import.meta.url), 'utf8')
+;(SCHEMA ? pool.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`) : Promise.resolve())
+  .then(() => pool.query(schemaSql))
   .then(() => app.listen(port, () => { console.log(`Leadsift API on http://localhost:${port}`); recover() }))
   .catch((e) => { console.error('Database connection failed:', e.message); process.exit(1) })
