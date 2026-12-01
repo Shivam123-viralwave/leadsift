@@ -1,21 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from '@/components/site/Header'
 import { Footer } from '@/components/site/Footer'
-import { AppShell } from '@/components/app/AppShell'
 import Home from '@/pages/Home'
 const Pricing = lazy(() => import('@/pages/Pricing'))
 const Demo = lazy(() => import('@/pages/Demo'))
-const Auth = lazy(() => import('@/pages/Auth'))
-const Overview = lazy(() => import('@/pages/app/Overview'))
-const Tables = lazy(() => import('@/pages/app/Tables'))
-const TableView = lazy(() => import('@/pages/app/TableView'))
-const Icps = lazy(() => import('@/pages/app/Icps'))
-const IcpEdit = lazy(() => import('@/pages/app/Icps').then((m) => ({ default: m.IcpEdit })))
-const Companies = lazy(() => import('@/pages/app/Companies'))
-const Outreach = lazy(() => import('@/pages/app/Outreach'))
-const Templates = lazy(() => import('@/pages/app/Templates'))
-const Settings = lazy(() => import('@/pages/app/Settings'))
 
 function SiteShell() {
   const { pathname, hash } = useLocation()
@@ -52,21 +41,10 @@ export default function App() {
         <Route path="demo" element={<Demo />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="login" element={<Suspense><Auth mode="login" /></Suspense>} />
-      <Route path="register" element={<Suspense><Auth mode="register" /></Suspense>} />
-      <Route path="app" element={<AppShell />}>
-        <Route index element={<Overview />} />
-        <Route path="tables" element={<Tables />} />
-        <Route path="tables/:id" element={<TableView />} />
-        <Route path="icps" element={<Icps />} />
-        <Route path="icps/new" element={<IcpEdit />} />
-        <Route path="icps/:id" element={<IcpEdit key="edit" />} />
-        <Route path="companies" element={<Companies />} />
-        <Route path="outreach" element={<Outreach />} />
-        <Route path="templates" element={<Templates />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
+      {/* Sign-in is closed: the site is demo-only */}
+      <Route path="login" element={<Navigate to="/demo" replace />} />
+      <Route path="register" element={<Navigate to="/demo" replace />} />
+      <Route path="app/*" element={<Navigate to="/demo" replace />} />
     </Routes>
   )
 }

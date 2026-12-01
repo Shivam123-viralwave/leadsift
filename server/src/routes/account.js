@@ -1,28 +1,15 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import { q } from '../lib/db.js'
-import { auth, sign } from '../lib/auth.js'
+import { auth } from '../lib/auth.js'
 import { h, bad, str } from '../lib/http.js'
 
 const r = Router()
 const userOut = (u) => ({ id: u.id, name: u.name, email: u.email, company: u.company, offer: u.offer, signature: u.signature, createdAt: u.created_at })
 
-r.post('/auth/register', h(async (req, res) => {
-  const name = str(req.body.name, 80), email = str(req.body.email, 200).toLowerCase(), password = String(req.body.password || '')
-  if (!name) throw bad('Enter your name')
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('Enter a valid email address')
-  if (password.length < 8) throw bad('Use at least 8 characters for your password')
-  const exists = await q('SELECT 1 FROM users WHERE email = $1', [email])
-  if (exists.rowCount) throw bad('An account with that email already exists. Log in instead.')
-  const { rows: [u] } = await q('INSERT INTO users (name, email, password_hash, company) VALUES ($1,$2,$3,$4) RETURNING *', [name, email, await bcrypt.hash(password, 10), str(req.body.company, 120)])
-  res.json({ token: sign(u), user: userOut(u) })
-}))
-
-r.post('/auth/login', h(async (req, res) => {
-  const { rows: [u] } = await q('SELECT * FROM users WHERE email = $1', [str(req.body.email, 200).toLowerCase()])
-  if (!u || !(await bcrypt.compare(String(req.body.password || ''), u.password_hash))) throw bad('That email and password don’t match')
-  res.json({ token: sign(u), user: userOut(u) })
-}))
+// Sign-in is closed: the site only takes demo requests (see routes/demo.js).
+const CLOSED = { error: 'Sign-in is closed. Request a demo instead.' }
+r.post(['/auth/register', '/auth/login'], (_req, res) => res.status(410).json(CLOSED))
 
 r.get('/auth/me', auth, h(async (req, res) => {
   const { rows: [u] } = await q('SELECT * FROM users WHERE id = $1', [req.userId])

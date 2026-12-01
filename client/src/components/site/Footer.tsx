@@ -5,7 +5,7 @@ const COLS = [
   { title: 'Product', links: [['Lead tables', '/#product'], ['Ideal customer profiles', '/#criteria'], ['Company database', '/#research'], ['AI qualification', '/#qualify'], ['Outreach pipeline', '/#outreach']] },
   { title: 'Use cases', links: [['Qualify LinkedIn connections', '/#import'], ['Score inbound sign-ups', '/#criteria'], ['Clean a purchased list', '/#criteria'], ['Prep for outbound', '/#outreach']] },
   { title: 'Resources', links: [['How it works', '/#how'], ['FAQ', '/#faq'], ['Pricing', '/pricing']] },
-  { title: 'Account', links: [['Start free', '/register'], ['Log in', '/login']] },
+  { title: 'Get started', links: [['Request a demo', '/demo']] },
 ]
 
 export function Footer() {

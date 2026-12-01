@@ -4,7 +4,7 @@ import { ArrowRight, Building2, FileSpreadsheet, IdCard, Search, Sparkles, Targe
 import { cn } from '@/lib/utils'
 import { HeroScene } from '@/components/site/HeroScene'
 import { TableMock, ImportVisual, QualifyVisual, ResearchVisual, OutreachVisual } from '@/components/site/Mocks'
-import { FAQ, saveIcpDraft } from '@/data/site'
+import { FAQ } from '@/data/site'
 import { FaqList } from '@/components/site/FaqList'
 
 const TABS = [
@@ -51,8 +51,8 @@ export default function Home() {
           <div className="animate-rise [animation-delay:.1s]">
             <p className="max-w-md text-lg text-muted-foreground">Import leads from LinkedIn and your company database, score them against your ideal customer profile and write to the ones that fit.</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link to="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85">Start free <ArrowRight className="size-4" /></Link>
-              <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-medium hover:bg-secondary">Book a demo</Link>
+              <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85">Request a demo <ArrowRight className="size-4" /></Link>
+              <a href="#icp" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-medium hover:bg-secondary">Describe your ideal customer</a>
               <Link to="/#how" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">See how it works <ArrowRight className="size-4" /></Link>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">No credit card. Bring your own CSV.</p>
@@ -105,7 +105,7 @@ export default function Home() {
                 <ul className="mt-6 space-y-2.5 md:mt-auto md:pt-10">
                   {s.points.map((p) => <li key={p} className="flex items-start gap-2.5 text-sm"><span className={cn('mt-1.5 size-1.5 flex-none rounded-full', t.pill.split(' ')[0])} />{p}</li>)}
                 </ul>
-                <Link to="/register" className="mt-8 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium shadow-sm hover:bg-white/80">Start free <ArrowRight className="size-4" /></Link>
+                <Link to="/demo" className="mt-8 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium shadow-sm hover:bg-white/80">Request a demo <ArrowRight className="size-4" /></Link>
               </div>
               <div className={cn('grid min-h-[340px] place-items-center rounded-[24px] bg-gradient-to-b p-5 sm:p-8', t.art)}><s.Visual /></div>
             </article>
@@ -138,10 +138,9 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-[32px] bg-ink px-6 py-16 text-center text-white sm:py-20">
           <div className="absolute inset-x-0 -bottom-24 mx-auto h-48 w-[80%] rounded-[50%] bg-lime/30 blur-3xl" aria-hidden />
           <h2 className="relative text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1]">Stop writing to the<br />wrong people</h2>
-          <p className="relative mx-auto mt-5 max-w-md text-white/70">Start free. Import a list and see which leads fit in a few minutes.</p>
+          <p className="relative mx-auto mt-5 max-w-md text-white/70">Request a demo and we’ll score a sample of your own leads, live.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-medium text-ink hover:bg-white/85">Start free <ArrowRight className="size-4" /></Link>
-            <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">Book a demo</Link>
+            <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">Request a demo <ArrowRight className="size-4" /></Link>
           </div>
         </div>
       </section>
@@ -154,7 +153,7 @@ const EXAMPLES = ['Heads of sales at B2B software companies with 50–500 people
 function IcpPrompt() {
   const [text, setText] = useState('')
   const nav = useNavigate()
-  const go = () => { saveIcpDraft(text.trim()); nav('/register?from=icp') }
+  const go = () => nav(`/demo?about=${encodeURIComponent(text.trim().slice(0, 1500))}`)
   return (
     <section id="icp" className="mx-auto mt-28 max-w-3xl scroll-mt-24 px-5">
       <h2 className="text-center text-[clamp(2rem,4.6vw,3.5rem)] font-semibold leading-[1]">Who is your ideal customer?</h2>
@@ -166,7 +165,7 @@ function IcpPrompt() {
           <button type="submit" disabled={!text.trim()} aria-label="Start with this profile" className="ml-auto grid size-10 place-items-center rounded-xl bg-ink text-white disabled:opacity-40"><ArrowRight className="size-4" /></button>
         </div>
       </form>
-      <p className="mt-3 text-center text-xs text-muted-foreground">We’ll carry this into your first ideal customer profile after you sign up. <Sparkles className="inline size-3" /></p>
+      <p className="mt-3 text-center text-xs text-muted-foreground">We’ll use this to tailor your demo. <Sparkles className="inline size-3" /></p>
     </section>
   )
 }
