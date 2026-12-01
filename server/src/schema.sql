@@ -118,3 +118,17 @@ CREATE TABLE IF NOT EXISTS activity (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS activity_lead ON activity (lead_id);
+
+-- "Request a demo" leads from the marketing site
+CREATE TABLE IF NOT EXISTS demo_requests (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  company TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '',
+  page TEXT,
+  ip TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

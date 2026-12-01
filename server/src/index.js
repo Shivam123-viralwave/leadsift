@@ -10,6 +10,7 @@ import icps from './routes/icps.js'
 import tables from './routes/tables.js'
 import leads from './routes/leads.js'
 import companies from './routes/companies.js'
+import demo from './routes/demo.js'
 
 for (const k of ['DATABASE_URL', 'JWT_SECRET']) {
   if (!process.env[k]) { console.error(`${k} is not set — copy server/.env.example to server/.env`); process.exit(1) }
@@ -32,7 +33,7 @@ app.get('/api/overview', auth, async (req, res, next) => {
     res.json({ ...c, ...k })
   } catch (e) { next(e) }
 })
-for (const r of [account, icps, tables, leads, companies]) app.use('/api', r)
+for (const r of [account, icps, tables, leads, companies, demo]) app.use('/api', r)
 app.use('/api', (_q, res) => res.status(404).json({ error: 'Not found' }))
 app.use((err, _q, res, _n) => {
   if (err.type === 'entity.too.large') return res.status(400).json({ error: 'That file is too big. Import up to 8 MB of CSV at a time.' })

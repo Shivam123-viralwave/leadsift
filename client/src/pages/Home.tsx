@@ -52,6 +52,7 @@ export default function Home() {
             <p className="max-w-md text-lg text-muted-foreground">Import leads from LinkedIn and your company database, score them against your ideal customer profile and write to the ones that fit.</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link to="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-white hover:bg-ink/85">Start free <ArrowRight className="size-4" /></Link>
+              <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-white px-5 text-sm font-medium hover:bg-secondary">Book a demo</Link>
               <Link to="/#how" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">See how it works <ArrowRight className="size-4" /></Link>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">No credit card. Bring your own CSV.</p>
@@ -140,7 +141,7 @@ export default function Home() {
           <p className="relative mx-auto mt-5 max-w-md text-white/70">Start free. Import a list and see which leads fit in a few minutes.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-medium text-ink hover:bg-white/85">Start free <ArrowRight className="size-4" /></Link>
-            <Link to="/pricing" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">See pricing</Link>
+            <Link to="/demo" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-medium text-lime-deep hover:brightness-95">Book a demo</Link>
           </div>
         </div>
       </section>
